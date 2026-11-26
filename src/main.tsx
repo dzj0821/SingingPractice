@@ -1,0 +1,11 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import DesktopLyrics from './DesktopLyrics';
+import './style.css';
+import ErrorBoundary from './ErrorBoundary';
+import {stopAllPlayback} from './playback-safety.mjs';
+window.addEventListener('error',event=>{if(event.error)stopAllPlayback();});
+window.addEventListener('unhandledrejection',stopAllPlayback);
+window.addEventListener('pagehide',stopAllPlayback);
+createRoot(document.getElementById('root')!).render(<ErrorBoundary>{new URLSearchParams(location.search).get('desktop')==='1'?<DesktopLyrics/>:<App/>}</ErrorBoundary>);

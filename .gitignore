@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.log
+work/
+.cache/
+.tools/
+server/data/*.partial
+.venv-align/
+.models/
+__pycache__/

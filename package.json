@@ -1,0 +1,41 @@
+{
+  "name": "singing-practice",
+  "version": "1.10.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.mjs",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.mjs --production",
+    "test": "node --test tests/*.test.mjs",
+    "setup:video": "node scripts/setup-video.mjs",
+    "test:video": "node tests/ktv-smoke.mjs",
+    "update:readings": "node scripts/update-readings.mjs",
+    "setup:ai": "node scripts/setup-ai.mjs",
+    "test:ai": "node tests/ai-smoke.mjs",
+    "test:video-fallback": "node tests/ktv-fallback-smoke.mjs",
+    "update:english": "node scripts/update-english.mjs"
+  },
+  "dependencies": {
+    "@fix-webm-duration/fix": "^1.0.1",
+    "@neteasecloudmusicapienhanced/api": "^4.41.1",
+    "@soundtouchjs/audio-worklet": "^2.1.1",
+    "express": "^5.2.1",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
+    "kuromoji": "^0.1.2",
+    "lucide-react": "^0.468.0",
+    "multer": "^2.4.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "wanakana": "^5.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "electron": "^44.9.0",
+    "fake-indexeddb": "^6.2.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.0"
+  }
+}

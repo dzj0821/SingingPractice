@@ -1,0 +1,22 @@
+// Original synthetic music/video only; inspect the early white dots and a long gap.
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {buildKtvAss,validateKtvOptions} from '../server/ktv-subtitles.mjs';
+import {storedKtvTiming} from '../server/ktv-timing.mjs';
+import {ensureVideoTools} from '../server/video-tools.mjs';
+import {runMedia} from '../server/media-process.mjs';
+const directory=resolve('.cache/count-in-video');await mkdir(directory,{recursive:true});
+const lines=[{time:3,end:4,text:'メモリー'},{time:5,end:6,text:'夜の歌'},{time:18,end:19,text:'ハート'},{time:20,end:21,text:'歌おう'}].map(line=>({...line,words:[{text:line.text,time:line.time,duration:line.end-line.time}]}));
+const options=storedKtvTiming(validateKtvOptions({lines,showEnglish:true,countIn:true,countInInterval:.5,syncMode:'word'}),{duration:22}).options;
+const {ass}=buildKtvAss(options,{width:1280,height:720,duration:22});
+assert.match(ass,/Dialogue: 0,0:00:00.00,0:00:03.00,Base,line-0-count-in-1/);
+assert.match(ass,/Dialogue: 0,0:00:04.00,0:00:18.00,Base,line-2-count-in-1/);
+assert.match(ass,/Dialogue: 1,0:00:16.50,0:00:18.00,Sung,line-2-count-in-1/);
+assert.doesNotMatch(ass,/line-[13]-count-in-/);
+await writeFile(resolve(directory,'lyrics.ass'),ass);
+const tools=await ensureVideoTools();
+const output=resolve(directory,'result.mp4');
+await runMedia(tools.ffmpeg,['-hide_banner','-loglevel','error','-y','-f','lavfi','-i','color=c=0x172238:size=1280x720:rate=12','-f','lavfi','-i','sine=frequency=440:sample_rate=44100','-vf','ass=lyrics.ass','-t','22','-c:v','libx264','-preset','veryfast','-crf','23','-pix_fmt','yuv420p','-c:a','aac',output],{cwd:directory});
+for(const [name,time] of [['opening-wait',.5],['gap-wait',10],['gap-counting',17.1],['after-cue',18.2]])await runMedia(tools.ffmpeg,['-hide_banner','-loglevel','error','-y','-ss',String(time),'-i',output,'-frames:v','1',resolve(directory,name+'.png')]);
+console.log(JSON.stringify({passed:true,output,openingFrom:0,gapFrom:4,gapStart:18,ordinaryLinesWithoutDots:[2,4]},null,2));
